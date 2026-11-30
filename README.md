@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=28&pause=1000&color=6C63FF&center=true&vCenter=true&width=500&lines=🚧+Em+Desenvolvimento+🚧;StockFlow+App;Em+breve+mais+novidades..." alt="Em desenvolvimento" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=6C63FF&height=140&section=header&text=StockFlow&fontSize=50&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Em%20Desenvolvimento%20🚧&descAlignY=60&descSize=20&descColor=ffffff" width="100%"/>
 
 <br/>
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow?style=for-the-badge&logo=github)
+![Status](https://img.shields.io/badge/🚧%20status-em%20desenvolvimento-yellow?style=for-the-badge)
 ![Plataforma](https://img.shields.io/badge/plataforma-Android%20%7C%20iOS-blue?style=for-the-badge&logo=expo)
 ![Linguagem](https://img.shields.io/badge/linguagem-TypeScript-3178C6?style=for-the-badge&logo=typescript)
 
