@@ -3,6 +3,7 @@ import { Home, BarChart3, PackagePlus, Boxes } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, shadow } from '../../src/theme';
 import { useApp } from '../../src/state';
+import { AppHeader } from '../../src/components/ui';
 
 export default function TabsLayout() {
   const i = useSafeAreaInsets();
@@ -14,7 +15,8 @@ export default function TabsLayout() {
   );
   return (
     <Tabs screenOptions={{
-      headerShown: false, tabBarActiveTintColor: C.orange, tabBarInactiveTintColor: C.muted,
+      headerShown: true, header: () => <AppHeader />,
+      tabBarActiveTintColor: C.orange, tabBarInactiveTintColor: C.muted,
       tabBarLabelStyle: { fontSize: 11, fontWeight: '700', marginBottom: 2 },
       tabBarStyle: { backgroundColor: C.white, borderTopWidth: 0, height: 60 + i.bottom, paddingTop: 8, paddingBottom: i.bottom,
         borderTopLeftRadius: 24, borderTopRightRadius: 24, position: 'absolute', ...shadow, shadowOpacity: 0.1 },
@@ -23,7 +25,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="abc" options={{ title: 'Curva ABC', tabBarIcon: icon(BarChart3) }} />
       <Tabs.Screen name="reposicao" options={{ title: 'Reposição', tabBarIcon: icon(PackagePlus) }} />
       <Tabs.Screen name="estoque" options={{ title: 'Estoque', tabBarIcon: icon(Boxes) }} />
-      <Tabs.Screen name="config" options={{ href: null }} />
     </Tabs>
   );
 }

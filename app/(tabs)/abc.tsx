@@ -1,7 +1,7 @@
-import { BarChart3 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
+import { BarChart3 } from 'lucide-react-native';
 import { C } from '../../src/theme';
 import { Btn, Card, Empty, PeriodPicker, ReplenRow, Screen, SectionTitle, Segmented, Title } from '../../src/components/ui';
 import { useApp } from '../../src/state';
@@ -19,9 +19,9 @@ export default function Abc() {
   const rows = useMemo(() => analyze(products, days, cfg, plan), [products, days, cfg, plan]);
   const desc = tab === 'std'
     ? 'A: até 80% do valor vendido  •  B: até 95%  •  C: o restante'
-    : `A: acima de ${cfg.a} un.  •  B: de ${cfg.b} a ${cfg.a} un.  •  C: abaixo de ${cfg.b} un.  (ajuste em Config.)`;
+    : `A: acima de ${cfg.a} un.  •  B: de ${cfg.b} a ${cfg.a} un.  •  C: abaixo de ${cfg.b} un.  (ajuste em Configurações)`;
   return (
-    <Screen>
+    <Screen top={false}>
       <Title Icon={BarChart3} title="Curva ABC" sub="Classificação dos produtos por desempenho de vendas." />
       <Segmented options={TABS} value={tab} onChange={setTab} />
       <PeriodPicker days={days} onChange={setDays} />

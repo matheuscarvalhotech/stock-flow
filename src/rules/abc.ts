@@ -2,7 +2,10 @@ import { AbcClass, CustomCfg, Plan, Product, Row, Settings } from '../types';
 
 export const DEFAULT_CUSTOM: CustomCfg = { a: 100, b: 10 };
 // Fatores iniciais; serão substituídos pelo resultado da simulação de Monte Carlo
-export const DEFAULT_SETTINGS: Settings = { lead: 5, window: 30, cover: 7, factors: { A: 1.5, B: 1.25, C: 1.125 }, basis: 'std' };
+export const DEFAULT_SETTINGS: Settings = {
+  lead: 5, window: 30, cover: 7, factors: { A: 1.5, B: 1.25, C: 1.125 }, basis: 'std',
+  weekdays: 7, useShelf: true, attention: 30, company: 'Mercado Exemplo',
+};
 
 // Unidades vendidas em N dias, interpolando entre os pontos conhecidos (0, 7, 30, 90 e 180 dias)
 export function soldIn(p: Product, days: number): number {
@@ -43,8 +46,8 @@ export function analyze(products: Product[], days: number, cfg: CustomCfg, plan:
     .map((p) => {
       const sold = soldIn(p, days);
       const soldW = soldIn(p, plan.window);
-      // Consumo diário = vendas na janela ÷ dias da janela
-      const consumo = soldW / plan.window;
+      // Consumo diário = vendas na janela ÷ dias trabalhados na janela
+      const consumo = soldW / ((plan.window * plan.weekdays) / 7);
       // O fator de segurança depende da classe (curva escolhida) calculada na janela de consumo
       const clsF = plan.basis === 'std' ? stdW[p.id] : customClass(soldW, cfg);
       const factor = plan.factors[clsF];
@@ -52,9 +55,10 @@ export function analyze(products: Product[], days: number, cfg: CustomCfg, plan:
       const minCalc = Math.ceil(consumo * plan.lead * factor);
       const minStock = plan.minOv[p.id] ?? minCalc;
       // Reposição = dias de cobertura × consumo diário − estoque (cobertura = menor entre dias sem repor e validade)
-      const cover = Math.min(plan.cover, p.shelf);
+      const cover = plan.useShelf ? Math.min(plan.cover, p.shelf) : plan.cover;
       const sug = Math.max(0, Math.ceil(cover * consumo - p.stock));
-      return { ...p, minStock, sold, std: stdD[p.id], cus: customClass(sold, cfg), consumo, factor, minCalc, cover, sug, needs: p.stock <= minStock && sug > 0 };
+      const status = p.stock <= minStock ? 'critico' : p.stock <= Math.ceil(minStock * (1 + plan.attention / 100)) ? 'atencao' : 'normal';
+      return { ...p, minStock, sold, std: stdD[p.id], cus: customClass(sold, cfg), consumo, factor, minCalc, cover, sug, needs: p.stock <= minStock && sug > 0, status } as Row;
     })
     .sort((a, b) => b.sold - a.sold);
 }

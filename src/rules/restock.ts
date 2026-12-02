@@ -1,7 +1,4 @@
-import { AbcClass, Item, ListEdit, ListKind, Product, Row, Status } from '../types';
-
-export const stockStatus = (p: Product): Status =>
-  p.stock <= p.minStock ? 'critico' : p.stock <= Math.ceil(p.minStock * 1.3) ? 'atencao' : 'normal';
+import { AbcClass, Item, ListEdit, ListKind, Row, Status } from '../types';
 
 export const STATUS_LABEL: Record<Status, string> = { critico: 'Crítico', atencao: 'Atenção', normal: 'Normal' };
 export const EMPTY_EDIT: ListEdit = { qty: {}, removed: [], extra: [] };
@@ -16,5 +13,5 @@ export function replenishList(rows: Row[], kind: ListKind, e: ListEdit): Item[] 
     if (e.removed.includes(r.id) || (!r.needs && !e.extra.includes(r.id))) continue;
     out.push({ row: r, cls: r[kind], qty: e.qty[r.id] ?? (r.needs ? r.sug : 1) });
   }
-  return out.sort((a, b) => PRI[a.cls] - PRI[b.cls] || RANK[stockStatus(a.row)] - RANK[stockStatus(b.row)] || b.row.sold - a.row.sold);
+  return out.sort((a, b) => PRI[a.cls] - PRI[b.cls] || RANK[a.row.status] - RANK[b.row.status] || b.row.sold - a.row.sold);
 }

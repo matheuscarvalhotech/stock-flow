@@ -1,17 +1,19 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet, TextInput, TextInputProps, Image, Modal, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, Pressable, ScrollView, TextInput, TextInputProps, Image, Modal, KeyboardAvoidingView, Platform } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { Eye, EyeOff, Settings } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, CLASS_COLOR, shadow } from '../theme';
 import { AbcClass, Item, Row, Status } from '../types';
 import { STATUS_LABEL } from '../rules/restock';
 
-export function Screen({ children }: { children: React.ReactNode }) {
+// top=false nas telas com cabeçalho fixo (o cabeçalho já respeita a área segura)
+export function Screen({ children, top = true }: { children: React.ReactNode; top?: boolean }) {
   const i = useSafeAreaInsets();
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingTop: i.top + 12, paddingHorizontal: 20, paddingBottom: 32, gap: 18 }}>
+      contentContainerStyle={{ paddingTop: (top ? i.top : 0) + 16, paddingHorizontal: 20, paddingBottom: 32, gap: 18 }}>
       {children}
     </ScrollView>
   );
@@ -110,8 +112,6 @@ export const Empty = ({ text }: { text: string }) => (
   <View style={{ alignItems: 'center', padding: 32 }}><Text style={{ color: C.muted, textAlign: 'center' }}>{text}</Text></View>
 );
 
-export const s = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' } });
-
 export function Btn({ label, onPress, ghost, disabled }: { label: string; onPress: () => void; ghost?: boolean; disabled?: boolean }) {
   return (
     <Pressable onPress={onPress} disabled={disabled}
@@ -208,3 +208,17 @@ export const Logo = ({ width = 120 }: { width?: number }) => (
     <Image source={require('../../assets/logo.png')} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
   </View>
 );
+
+// Cabeçalho fixo de todas as abas: logo à esquerda e botão de configurações à direita
+export function AppHeader() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  return (
+    <View style={[{ backgroundColor: C.white, paddingTop: insets.top + 8, paddingBottom: 10, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, shadow]}>
+      <Logo width={96} />
+      <Pressable onPress={() => router.push('/config')} hitSlop={8} style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <Settings size={22} color={C.text} />
+      </Pressable>
+    </View>
+  );
+}

@@ -1,8 +1,7 @@
-import { PackagePlus } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Minus, Plus, RotateCcw, Trash2, Search } from 'lucide-react-native';
+import { Minus, Plus, RotateCcw, Trash2, Search, PackagePlus } from 'lucide-react-native';
 import { C } from '../../src/theme';
 import { Btn, Card, ClassBadge, Empty, ProductRow, Screen, Segmented, Sheet, Title } from '../../src/components/ui';
 import { useApp } from '../../src/state';
@@ -34,7 +33,7 @@ export default function Reposicao() {
   const btn = { width: 40, height: 40, borderRadius: 12, backgroundColor: C.line, alignItems: 'center' as const, justifyContent: 'center' as const };
 
   return (
-    <Screen>
+    <Screen top={false}>
       <Title Icon={PackagePlus} title="Reposição" sub={`Análise dos últimos ${days} dias`} />
       <Segmented options={TABS} value={kind} onChange={setKind} />
       <Card style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

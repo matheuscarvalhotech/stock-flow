@@ -1,13 +1,11 @@
-import { Boxes } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Search, Pencil } from 'lucide-react-native';
+import { Boxes, Search, Pencil } from 'lucide-react-native';
 import { C } from '../../src/theme';
 import { Btn, Card, Chips, Empty, Screen, Sheet, StatusPill, Title } from '../../src/components/ui';
 import { useApp } from '../../src/state';
 import { analyze } from '../../src/rules/abc';
-import { stockStatus } from '../../src/rules/restock';
 import { Row } from '../../src/types';
 
 const SIT = [{ k: 'all', label: 'Todos' }, { k: 'crit', label: 'Estoque crítico' }, { k: 'zero', label: 'Sem estoque' }, { k: 'min', label: 'Abaixo do mínimo' }];
@@ -29,7 +27,7 @@ export default function Estoque() {
   const t = q.trim().toLowerCase();
   const shown = rows.filter((r) =>
     (!t || r.name.toLowerCase().includes(t) || r.code.includes(t) || r.ean.includes(t)) &&
-    (sit === 'all' || (sit === 'crit' && stockStatus(r) === 'critico') || (sit === 'zero' && r.stock === 0) || (sit === 'min' && r.stock < r.minStock)));
+    (sit === 'all' || (sit === 'crit' && r.status === 'critico') || (sit === 'zero' && r.stock === 0) || (sit === 'min' && r.stock < r.minStock)));
 
   const open = (r: Row) => { setSelId(r.id); setMinV(String(r.minStock)); setQty(String(Math.max(1, r.sug))); setMsg(''); };
   const saveMin = () => { if (!sel) return; const n = parseInt(minV, 10); if (!(n >= 0)) return; setMin(sel.id, n); setMsg('Estoque mínimo salvo ✓'); };
@@ -43,7 +41,7 @@ export default function Estoque() {
   const input = { backgroundColor: C.white, borderRadius: 14, borderWidth: 1, borderColor: C.line, padding: 12, fontSize: 16, color: C.text } as const;
 
   return (
-    <Screen>
+    <Screen top={false}>
       <Title Icon={Boxes} title="Estoque" sub={`${shown.length} de ${rows.length} produtos`} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.white, borderRadius: 16, paddingHorizontal: 14, borderWidth: 1, borderColor: C.line }}>
         <Search size={18} color={C.muted} />
@@ -57,7 +55,7 @@ export default function Estoque() {
               <Text style={{ fontWeight: '700', fontSize: 15, color: C.text }} numberOfLines={1}>{r.name}</Text>
               <Text style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>Cód. {r.code}  •  EAN {r.ean}</Text>
             </View>
-            <StatusPill status={stockStatus(r)} />
+            <StatusPill status={r.status} />
           </View>
           <Text style={{ fontSize: 13, color: C.muted }}>Estoque <Text style={{ color: C.text, fontWeight: '800' }}>{r.stock}</Text>  •  Mínimo <Text style={{ color: C.text, fontWeight: '800' }}>{r.minStock}</Text></Text>
           <Pressable onPress={() => open(r)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.orangeSoft, borderRadius: 12, paddingVertical: 11 }}>

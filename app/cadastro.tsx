@@ -1,7 +1,7 @@
-import { UserPlus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Text, Pressable, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
+import { UserPlus } from 'lucide-react-native';
 import { C } from '../src/theme';
 import { Btn, Field, Logo, Screen, Title } from '../src/components/ui';
 import { useApp } from '../src/state';

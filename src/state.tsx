@@ -5,14 +5,14 @@ import { PRODUCTS } from './data/products';
 import { DEFAULT_CUSTOM, DEFAULT_SETTINGS } from './rules/abc';
 import { EMPTY_EDIT } from './rules/restock';
 
-export const COMPANY = 'Mercado Exemplo';
 const K = { users: 'sf.users', session: 'sf.session', cfg: 'sf.cfg', orders: 'sf.orders', min: 'sf.min', plan: 'sf.plan' };
 const save = (k: string, v: unknown) => AsyncStorage.setItem(k, JSON.stringify(v)).catch(() => {});
 
 interface Ctx {
-  ready: boolean; products: Product[]; setMin: (id: string, n: number) => void; clearMin: (id: string) => void;
-  settings: Settings; plan: Plan; setSettings: (p: Partial<Settings>) => void; user: User | null; cfg: CustomCfg; orders: Orders; days: number;
-  setDays: (d: number) => void; setCfg: (c: CustomCfg) => void;
+  ready: boolean; products: Product[]; user: User | null; cfg: CustomCfg; orders: Orders; days: number;
+  settings: Settings; plan: Plan;
+  setDays: (d: number) => void; setCfg: (c: CustomCfg) => void; setSettings: (p: Partial<Settings>) => void;
+  setMin: (id: string, n: number) => void; clearMin: (id: string) => void;
   updateList: (k: ListKind, fn: (e: ListEdit) => ListEdit) => void;
   register: (name: string, username: string, pin: string) => string | null;
   login: (username: string, pin: string) => boolean; logout: () => void;
@@ -28,7 +28,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [orders, setOrders] = useState<Orders>({ std: EMPTY_EDIT, cus: EMPTY_EDIT });
   const [days, setDays] = useState(7);
   const [minOv, setMinOv] = useState<Record<string, number>>({});
-  const products = PRODUCTS;
   const [settings, setSettingsS] = useState<Settings>(DEFAULT_SETTINGS);
   const plan = useMemo<Plan>(() => ({ ...settings, minOv }), [settings, minOv]);
 
@@ -49,10 +48,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value: Ctx = {
-    ready, products, settings, plan, user, cfg, orders, days, setDays,
+    ready, products: PRODUCTS, settings, plan, user, cfg, orders, days, setDays,
     setSettings: (p) => setSettingsS((prev) => { const next = { ...prev, ...p }; save(K.plan, next); return next; }),
-    clearMin: (id) => setMinOv((prev) => { const { [id]: _, ...rest } = prev; save(K.min, rest); return rest; }),
     setMin: (id, n) => setMinOv((prev) => { const next = { ...prev, [id]: n }; save(K.min, next); return next; }),
+    clearMin: (id) => setMinOv((prev) => { const { [id]: _, ...rest } = prev; save(K.min, rest); return rest; }),
     setCfg: (c) => { setCfgS(c); save(K.cfg, c); },
     updateList: (k, fn) => setOrders((prev) => { const next = { ...prev, [k]: fn(prev[k]) }; save(K.orders, next); return next; }),
     register: (name, username, pin) => {
