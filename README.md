@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=6C63FF&height=140&section=header&text=StockFlow&fontSize=50&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Projeto%20Conclu%C3%ADdo%20%E2%9C%85&descAlignY=60&descSize=20&descColor=ffffff" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=F59E0B&height=140&section=header&text=StockFlow&fontSize=50&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Projeto%20Conclu%C3%ADdo%20%E2%9C%85&descAlignY=60&descSize=20&descColor=ffffff" width="100%"/>
 
 <br/>
 
@@ -85,3 +85,4 @@ assets/
 <div align="center">
   <sub>✅ Projeto concluído</sub>
 </div>
+
