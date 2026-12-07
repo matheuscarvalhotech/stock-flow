@@ -1,16 +1,15 @@
-import { Product } from '../types';
+// Catálogo inicial (carregado no banco SQLite). rate = média diária base usada para gerar o histórico fictício de vendas.
+export interface Seed { id: string; code: string; ean: string; name: string; category: string; price: number; shelf: number; stock: number; rate: number }
 
 let n = 0;
 // validade média (dias) por categoria
 const SHELF: Record<string, number> = { Mercearia: 180, Bebidas: 120, Limpeza: 365, 'Higiene pessoal': 365, Hortifruti: 5, Laticínios: 15, Frios: 12 };
-// base: 7 e 30 dias; 90 e 180 derivam do mês (dados coerentes entre períodos)
-const p = (name: string, category: string, price: number, stock: number, minStock: number, s7: number, s30: number): Product => {
+const p = (name: string, category: string, price: number, stock: number, _min: number, _s7: number, s30: number): Seed => {
   n += 1;
-  return { id: String(n), code: String(1000 + n), ean: '789' + String(1000000000 + n * 7919).padStart(10, '0'),
-    name, category, price, shelf: SHELF[category] ?? 90, stock, minStock, s7, s30, s90: Math.round(s30 * 2.9), s180: Math.round(s30 * 5.6) };
+  return { id: String(n), code: String(1000 + n), ean: '789' + String(1000000000 + n * 7919).padStart(10, '0'), name, category, price, shelf: SHELF[category] ?? 90, stock, rate: s30 / 30 };
 };
 
-export const PRODUCTS: Product[] = [
+export const SEEDS: Seed[] = [
   p('Arroz Tipo 1 — 5kg', 'Mercearia', 27.9, 8, 40, 36, 145),
   p('Feijão Carioca — 1kg', 'Mercearia', 8.5, 55, 35, 28, 112),
   p('Açúcar Refinado — 1kg', 'Mercearia', 4.9, 0, 30, 22, 90),

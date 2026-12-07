@@ -1,4 +1,4 @@
-import { AbcClass, Item, ListEdit, ListKind, Row, Status } from '../types';
+import { AbcClass, Item, ListEdit, Row, Status } from '../types';
 
 export const STATUS_LABEL: Record<Status, string> = { critico: 'Crítico', atencao: 'Atenção', normal: 'Normal' };
 export const EMPTY_EDIT: ListEdit = { qty: {}, removed: [], extra: [] };
@@ -7,11 +7,11 @@ const RANK: Record<Status, number> = { critico: 0, atencao: 1, normal: 2 };
 
 // Entra na lista quem atingiu o estoque mínimo e tem quantidade sugerida (r.needs), mais os adicionados à mão, menos os removidos.
 // Prioridade: classe ABC da lista escolhida, depois situação do estoque.
-export function replenishList(rows: Row[], kind: ListKind, e: ListEdit): Item[] {
+export function replenishList(rows: Row[], e: ListEdit): Item[] {
   const out: Item[] = [];
   for (const r of rows) {
     if (e.removed.includes(r.id) || (!r.needs && !e.extra.includes(r.id))) continue;
-    out.push({ row: r, cls: r[kind], qty: e.qty[r.id] ?? (r.needs ? r.sug : 1) });
+    out.push({ row: r, cls: r.abc, qty: e.qty[r.id] ?? (r.needs ? r.sug : 1) });
   }
   return out.sort((a, b) => PRI[a.cls] - PRI[b.cls] || RANK[a.row.status] - RANK[b.row.status] || b.row.sold - a.row.sold);
 }

@@ -35,8 +35,8 @@ export default function Estoque() {
   const addCustom = () => {
     if (!sel) return;
     const id = sel.id, n = Math.max(1, parseInt(qty, 10) || 1);
-    updateList('cus', (e) => ({ ...e, removed: e.removed.filter((x) => x !== id), extra: e.extra.includes(id) ? e.extra : [...e.extra, id], qty: { ...e.qty, [id]: n } }));
-    setMsg('Adicionado à lista personalizada ✓');
+    updateList('abc', (e) => ({ ...e, removed: e.removed.filter((x) => x !== id), extra: e.extra.includes(id) ? e.extra : [...e.extra, id], qty: { ...e.qty, [id]: n } }));
+    setMsg('Adicionado à lista de reposição ✓');
   };
   const input = { backgroundColor: C.white, borderRadius: 14, borderWidth: 1, borderColor: C.line, padding: 12, fontSize: 16, color: C.text } as const;
 
@@ -70,6 +70,7 @@ export default function Estoque() {
             <Text style={{ fontSize: 20, fontWeight: '800', color: C.text }}>{sel.name}</Text>
             <Card style={{ gap: 4 }}>
               <Text style={{ color: C.muted, fontSize: 13 }}>Consumo diário: <Text style={{ color: C.text, fontWeight: '700' }}>{f1(sel.consumo)} un.</Text>  •  Validade: <Text style={{ color: C.text, fontWeight: '700' }}>{sel.shelf} dias</Text></Text>
+              <Text style={{ color: C.muted, fontSize: 13 }}>Desvio padrão diário: <Text style={{ color: C.text, fontWeight: '700' }}>{f1(sel.sigma)} un.</Text>  •  Vendas na janela: <Text style={{ color: C.text, fontWeight: '700' }}>{f1(sel.consumo * plan.window)} un.</Text></Text>
               <Text style={{ color: C.muted, fontSize: 13 }}>Mínimo calculado: <Text style={{ color: C.text, fontWeight: '700' }}>{sel.minCalc}</Text> ({f1(sel.consumo)} × {plan.lead} dias × {sel.factor})</Text>
               <Text style={{ color: C.muted, fontSize: 13 }}>Reposição sugerida: <Text style={{ color: C.orange, fontWeight: '800' }}>{sel.sug} un.</Text> ({sel.cover} dias de cobertura × {f1(sel.consumo)} − {sel.stock})</Text>
             </Card>
@@ -77,9 +78,9 @@ export default function Estoque() {
             <TextInput value={minV} onChangeText={(v) => { setMinV(v.replace(/\D/g, '')); setMsg(''); }} keyboardType="number-pad" style={input} />
             <Btn label="Salvar estoque mínimo" onPress={saveMin} />
             {plan.minOv[sel.id] !== undefined ? <Btn label="Usar cálculo automático" ghost onPress={auto} /> : null}
-            <Text style={{ fontWeight: '700', color: C.text, marginTop: 6 }}>Quantidade para a lista personalizada</Text>
+            <Text style={{ fontWeight: '700', color: C.text, marginTop: 6 }}>Quantidade para a lista de reposição</Text>
             <TextInput value={qty} onChangeText={(v) => { setQty(v.replace(/\D/g, '')); setMsg(''); }} keyboardType="number-pad" style={input} />
-            <Btn label="Enviar para lista personalizada" ghost onPress={addCustom} />
+            <Btn label="Enviar para a lista de reposição" ghost onPress={addCustom} />
             {msg ? <Text style={{ color: C.green, fontWeight: '700', textAlign: 'center' }}>{msg}</Text> : null}
           </>
         ) : null}

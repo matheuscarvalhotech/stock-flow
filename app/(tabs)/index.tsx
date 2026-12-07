@@ -3,17 +3,13 @@ import { View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BarChart3, Package, AlertTriangle, ShoppingCart, ChevronRight } from 'lucide-react-native';
 import { C } from '../../src/theme';
-import { Card, Donut, PeriodPicker, Screen, Segmented, Title } from '../../src/components/ui';
+import { Card, Donut, PeriodPicker, Screen, Title } from '../../src/components/ui';
 import { useApp } from '../../src/state';
 import { analyze, countBy } from '../../src/rules/abc';
-import { ListKind } from '../../src/types';
-
-const TABS: { k: ListKind; label: string }[] = [{ k: 'std', label: 'Padrão' }, { k: 'cus', label: 'Personalizada' }];
 
 export default function Home() {
   const router = useRouter();
   const { user, cfg, products, plan, days, setDays, settings } = useApp();
-  const [tab, setTab] = useState<ListKind>('std');
   const rows = useMemo(() => analyze(products, days, cfg, plan), [products, days, cfg, plan]);
   const critical = rows.filter((r) => r.status === 'critico').length;
   const need = rows.filter((r) => r.needs).length;
@@ -43,11 +39,10 @@ export default function Home() {
         </Pressable>
       ))}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><BarChart3 size={20} color={C.orange} /><Text style={{ fontSize: 18, fontWeight: '700', color: C.text }}>Distribuição da Curva ABC</Text></View>
-      <Segmented options={TABS} value={tab} onChange={setTab} />
       <PeriodPicker days={days} onChange={setDays} />
       <Card style={{ gap: 12 }}>
-        <Donut counts={countBy(rows, tab)} />
-        <Text style={{ fontSize: 12, color: C.muted }}>{tab === 'std' ? 'Curva padrão: pelo valor vendido (unidades × preço).' : 'Curva personalizada: pelas unidades vendidas, com os limites definidos em Configurações.'}</Text>
+        <Donut counts={countBy(rows)} />
+        <Text style={{ fontSize: 12, color: C.muted }}>{`Régua automática: A ≥ ${cfg.a.toFixed(1).replace('.', ',')}  •  B ≥ ${cfg.b.toFixed(1).replace('.', ',')}  •  C abaixo (unidades por semana)`}</Text>
       </Card>
       <View style={{ height: 70 }} />
     </Screen>

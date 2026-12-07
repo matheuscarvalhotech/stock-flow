@@ -1,27 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 import { Minus, Plus, RotateCcw, Trash2, Search, PackagePlus } from 'lucide-react-native';
 import { C } from '../../src/theme';
-import { Btn, Card, ClassBadge, Empty, ProductRow, Screen, Segmented, Sheet, Title } from '../../src/components/ui';
+import { Btn, Card, ClassBadge, Empty, ProductRow, Screen, Sheet, Title } from '../../src/components/ui';
 import { useApp } from '../../src/state';
 import { analyze } from '../../src/rules/abc';
 import { EMPTY_EDIT, replenishList } from '../../src/rules/restock';
-import { ListKind } from '../../src/types';
-
-const TABS: { k: ListKind; label: string }[] = [{ k: 'std', label: 'Curva padrão' }, { k: 'cus', label: 'Curva personalizada' }];
 
 export default function Reposicao() {
-  const params = useLocalSearchParams<{ list?: string }>();
-  const { cfg, days, orders, updateList, products, plan } = useApp();
-  const [kind, setKind] = useState<ListKind>(params.list === 'cus' ? 'cus' : 'std');
+    const { cfg, days, orders, updateList, products, plan } = useApp();
+  const kind = 'abc' as const;
   const [adding, setAdding] = useState(false);
   const [q, setQ] = useState('');
-  useEffect(() => { if (params.list === 'cus' || params.list === 'std') setKind(params.list); }, [params.list]);
 
   const rows = useMemo(() => analyze(products, days, cfg, plan), [products, days, cfg, plan]);
   const edit = orders[kind];
-  const items = replenishList(rows, kind, edit);
+  const items = replenishList(rows, edit);
   const total = items.reduce((s, i) => s + i.qty, 0);
   const setQty = (id: string, n: number) => updateList(kind, (e) => ({ ...e, qty: { ...e.qty, [id]: Math.max(1, n) } }));
   const remove = (id: string) => updateList(kind, (e) => ({ ...e, removed: [...e.removed, id], extra: e.extra.filter((x) => x !== id) }));
@@ -35,7 +29,6 @@ export default function Reposicao() {
   return (
     <Screen top={false}>
       <Title Icon={PackagePlus} title="Reposição" sub={`Análise dos últimos ${days} dias`} />
-      <Segmented options={TABS} value={kind} onChange={setKind} />
       <Card style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={{ color: C.muted }}>Itens selecionados <Text style={{ color: C.text, fontWeight: '800' }}>{items.length}</Text></Text>
         <Text style={{ color: C.muted }}>Unidades <Text style={{ color: C.orange, fontWeight: '800' }}>{total}</Text></Text>
@@ -67,7 +60,7 @@ export default function Reposicao() {
         {candidates.length === 0 ? <Empty text="Nenhum produto encontrado." /> : candidates.map((r) => (
           <Pressable key={r.id} onPress={() => add(r.id)}>
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <ClassBadge cls={r[kind]} />
+              <ClassBadge cls={r.abc} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '700', color: C.text }} numberOfLines={1}>{r.name}</Text>
                 <Text style={{ fontSize: 12, color: C.muted }}>Cód. {r.code}  •  Estoque {r.stock}</Text>
